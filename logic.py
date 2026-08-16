@@ -11,7 +11,7 @@ class DB_Manager:
     def create_tables(self):
         conn = sqlite3.connect(self.database)
         with conn:
-            conn.execute('''CREATE TABLE IF NOT EXISTS projects (
+            conn.execute('''CREATE TABLE projects (
                             project_id INTEGER PRIMARY KEY,
                             user_id INTEGER,
                             project_name TEXT NOT NULL,
@@ -20,17 +20,17 @@ class DB_Manager:
                             status_id INTEGER,
                             FOREIGN KEY(status_id) REFERENCES status(status_id)
                         )''') 
-            conn.execute('''CREATE TABLE IF NOT EXISTS skills (
+            conn.execute('''CREATE TABLE skills (
                             skill_id INTEGER PRIMARY KEY,
                             skill_name TEXT
                         )''')
-            conn.execute('''CREATE TABLE IF NOT EXISTS project_skills (
+            conn.execute('''CREATE TABLE project_skills (
                             project_id INTEGER,
                             skill_id INTEGER,
                             FOREIGN KEY(project_id) REFERENCES projects(project_id),
                             FOREIGN KEY(skill_id) REFERENCES skills(skill_id)
                         )''')
-            conn.execute('''CREATE TABLE IF NOT EXISTS status (
+            conn.execute('''CREATE TABLE status (
                             status_id INTEGER PRIMARY KEY,
                             status_name TEXT
                         )''')
@@ -48,14 +48,6 @@ class DB_Manager:
             cur = conn.cursor()
             cur.execute(sql, data)
             return cur.fetchall()
-
-    def add_column(self, table_name, column_name, column_type):
-        """Метод для добавления нового столбца в таблицу"""
-        conn = sqlite3.connect(self.database)
-        with conn:
-            alter_query = f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type}"
-            conn.execute(alter_query)
-            conn.commit()
         
     def default_insert(self):
         sql = 'INSERT OR IGNORE INTO skills (skill_name) values(?)'
@@ -65,11 +57,13 @@ class DB_Manager:
         data = statuses
         self.__executemany(sql, data)
 
+
     def insert_project(self, data):
         sql = """INSERT INTO projects 
         (user_id, project_name, url, status_id) 
         values(?, ?, ?, ?)"""
         self.__executemany(sql, data)
+
 
     def insert_skill(self, user_id, project_name, skill):
         sql = 'SELECT project_id FROM projects WHERE project_name = ? AND user_id = ?'
@@ -79,9 +73,15 @@ class DB_Manager:
         sql = 'INSERT OR IGNORE INTO project_skills VALUES(?, ?)'
         self.__executemany(sql, data)
 
+    def update_project_description(self,user_id,project_name,description):
+        sql = 'UPDATE project SET description - ? WHERE project - ? AND user_id - ?'
+        self.__executemany(sql,[(description,project_name,user_id)])
+
+
     def get_statuses(self):
         sql="SELECT status_name from status"
         return self.__select_data(sql)
+        
 
     def get_status_id(self, status_name):
         sql = 'SELECT status_id FROM status WHERE status_name = ?'
@@ -116,10 +116,12 @@ WHERE project_name=? AND user_id=?
 """
         return self.__select_data(sql=sql, data = (project_name, user_id))
 
+
     def update_projects(self, param, data):
         sql = f"""UPDATE projects SET {param} = ? 
         WHERE project_name = ? AND user_id = ?"""
         self.__executemany(sql, [data]) 
+
 
     def delete_project(self, user_id, project_id):
         sql = """DELETE FROM projects 

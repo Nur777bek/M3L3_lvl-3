@@ -1,2 +1,2 @@
-TOKEN = "8976892738:AAEdiG_pO8KyKLf_IlCRVVPAx5dvWD2g-rk"
+TOKEN = "-"
 DATABASE = "project.db"
